@@ -15,8 +15,11 @@ public class InMemoryEquipmentRepository : IEquipmentRepository
         new Equipment { Id = 2, Name = "Multimeter" }
     };
 
-    public Task<Equipment?> GetByIdAsync(int id) => 
+    public Task<Equipment?> GetByIdAsync(int id) =>
         Task.FromResult(_equipment.FirstOrDefault(e => e.Id == id));
+
+    public Task<IReadOnlyList<Equipment>> GetAllAsync() =>
+        Task.FromResult((IReadOnlyList<Equipment>)_equipment.ToList());
 
     public Task UpdateAsync(Equipment equipment) => Task.CompletedTask;
 }

@@ -15,6 +15,9 @@ public class InMemoryStudentRepository : IStudentRepository
         new Student { Id = 2, Name = "Bob" }
     };
 
-    public Task<Student?> GetByIdAsync(int id) => 
+    public Task<Student?> GetByIdAsync(int id) =>
         Task.FromResult(_students.FirstOrDefault(s => s.Id == id));
+
+    public Task<IReadOnlyList<Student>> GetAllAsync() =>
+        Task.FromResult((IReadOnlyList<Student>)_students.ToList());
 }
