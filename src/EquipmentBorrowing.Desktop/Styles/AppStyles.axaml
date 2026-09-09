@@ -1,0 +1,115 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Headings -->
+    <Style Selector="TextBlock.SectionHeader">
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <Style Selector="TextBlock.FormHeader">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <Style Selector="TextBlock.FieldLabel">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="#64748B" />
+    </Style>
+
+    <Style Selector="TextBlock.MutedText">
+        <Setter Property="Foreground" Value="#94A3B8" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <!-- Status / feedback messages -->
+    <Style Selector="TextBlock.StatusMessage">
+        <Setter Property="Foreground" Value="#2E7D32" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Margin" Value="0,2,0,0" />
+    </Style>
+    <Style Selector="TextBlock.StatusMessage.Error">
+        <Setter Property="Foreground" Value="#C62828" />
+    </Style>
+
+    <!-- Buttons -->
+    <Style Selector="Button.PrimaryButton">
+        <Setter Property="Background" Value="#1565C0" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Padding" Value="18,10" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+    <Style Selector="Button.PrimaryButton:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="#0D47A1" />
+    </Style>
+
+    <Style Selector="Button.NavButton">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="#CBD5E1" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="Padding" Value="12,10" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Margin" Value="0,2" />
+    </Style>
+    <Style Selector="Button.NavButton:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="#334155" />
+    </Style>
+    <Style Selector="Button.NavButton.Active /template/ ContentPresenter">
+        <Setter Property="Background" Value="#1565C0" />
+    </Style>
+    <Style Selector="Button.NavButton.Active">
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+
+    <!-- Panels -->
+    <Style Selector="Border.NavPanel">
+        <Setter Property="Background" Value="#1E293B" />
+    </Style>
+
+    <Style Selector="TextBlock.NavHeader">
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="15" />
+    </Style>
+
+    <Style Selector="Border.ListPanel">
+        <Setter Property="Background" Value="#FAFAFA" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="8" />
+        <Setter Property="BorderBrush" Value="#E2E8F0" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
+    <Style Selector="Border.FormPanel">
+        <Setter Property="Background" Value="#F5F7FA" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="16" />
+    </Style>
+
+    <Style Selector="Border.Row">
+        <Setter Property="Padding" Value="10,8" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Margin" Value="0,2" />
+    </Style>
+    <Style Selector="Border.Row:pointerover">
+        <Setter Property="Background" Value="#EEF2F6" />
+    </Style>
+
+    <!-- Availability badge -->
+    <Style Selector="Border.StatusBadge">
+        <Setter Property="Background" Value="#FFCDD2" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="10,3" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+    </Style>
+    <Style Selector="Border.StatusBadge.Available">
+        <Setter Property="Background" Value="#C8E6C9" />
+    </Style>
+    <Style Selector="TextBlock.BadgeText">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+
+</Styles>

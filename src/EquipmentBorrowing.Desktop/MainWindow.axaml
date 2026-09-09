@@ -1,0 +1,39 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:EquipmentBorrowing.Desktop.ViewModels"
+        x:Class="EquipmentBorrowing.Desktop.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Campus Equipment Borrowing System"
+        Width="1040" Height="680"
+        MinWidth="820" MinHeight="520">
+
+    <Grid ColumnDefinitions="220,*">
+
+        <!-- Navigation -->
+        <Border Grid.Column="0" Classes="NavPanel">
+            <StackPanel Spacing="4" Margin="16">
+                <TextBlock Text="Campus Equipment" Classes="NavHeader" />
+                <TextBlock Text="Borrowing System" Classes="NavHeader" Margin="0,0,0,20" />
+
+                <Button Content="Equipment"
+                        Classes="NavButton"
+                        Classes.Active="{Binding IsEquipmentActive}"
+                        Command="{Binding NavigateCommand}"
+                        CommandParameter="Equipment"
+                        HorizontalAlignment="Stretch" />
+
+                <Button Content="Active Borrowings"
+                        Classes="NavButton"
+                        Classes.Active="{Binding IsBorrowingsActive}"
+                        Command="{Binding NavigateCommand}"
+                        CommandParameter="Borrowings"
+                        HorizontalAlignment="Stretch" />
+            </StackPanel>
+        </Border>
+
+        <!-- Current section, resolved via the DataTemplates in App.axaml -->
+        <ContentControl Grid.Column="1" Content="{Binding CurrentViewModel}" Margin="24" />
+
+    </Grid>
+
+</Window>

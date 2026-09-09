@@ -1,0 +1,56 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:EquipmentBorrowing.Desktop.ViewModels"
+             x:Class="EquipmentBorrowing.Desktop.Views.BorrowingsView"
+             x:DataType="vm:BorrowingsViewModel">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <TextBlock Grid.Row="0" Text="Active Borrowings" Classes="SectionHeader" Margin="0,0,0,12" />
+
+        <Border Grid.Row="1" Classes="ListPanel">
+            <ScrollViewer>
+                <ListBox ItemsSource="{Binding ActiveBorrowings}"
+                         SelectedItem="{Binding SelectedBorrowing}"
+                         Background="Transparent">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:BorrowingRowViewModel">
+                            <Grid ColumnDefinitions="48,*,*,Auto,Auto" ColumnSpacing="16" Margin="4">
+                                <TextBlock Grid.Column="0" Text="{Binding Id, StringFormat='#{0}'}" Classes="MutedText" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Text="{Binding StudentName}" VerticalAlignment="Center" FontWeight="Medium" />
+                                <TextBlock Grid.Column="2" Text="{Binding EquipmentName}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="3" Text="{Binding BorrowDate, StringFormat='Borrowed {0:MMM d}'}" Classes="MutedText" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="4" Text="{Binding ExpectedReturnDate, StringFormat='Due {0:MMM d}'}" Classes="MutedText" VerticalAlignment="Center" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </ScrollViewer>
+        </Border>
+
+        <!-- Part F: selecting a row sets SelectedBorrowing; ReturnCommand
+             invokes ReturnEquipmentService and refreshes both sections. -->
+        <Border Grid.Row="2" Classes="FormPanel" Margin="0,12,0,0">
+            <StackPanel Spacing="12">
+                <TextBlock Text="Return Equipment" Classes="FormHeader" />
+
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                    <TextBlock Grid.Column="0"
+                               Text="{Binding SelectedBorrowing.EquipmentName, TargetNullValue='Select a borrowing above to return it', FallbackValue='Select a borrowing above to return it'}"
+                               VerticalAlignment="Center" />
+                    <Button Grid.Column="1"
+                            Content="Return Equipment"
+                            Classes="PrimaryButton"
+                            Command="{Binding ReturnCommand}" />
+                </Grid>
+
+                <TextBlock Text="{Binding StatusMessage}"
+                           Classes="StatusMessage"
+                           Classes.Error="{Binding IsError}"
+                           IsVisible="{Binding HasStatusMessage}" />
+            </StackPanel>
+        </Border>
+
+    </Grid>
+
+</UserControl>

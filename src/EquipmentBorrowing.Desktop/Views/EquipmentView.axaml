@@ -1,0 +1,86 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:EquipmentBorrowing.Desktop.ViewModels"
+             xmlns:domain="using:EquipmentBorrowing.Domain"
+             x:Class="EquipmentBorrowing.Desktop.Views.EquipmentView"
+             x:DataType="vm:EquipmentViewModel">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <TextBlock Grid.Row="0" Text="Equipment" Classes="SectionHeader" Margin="0,0,0,12" />
+
+        <!-- Part D: equipment list, populated purely through data binding
+             to an ObservableCollection on the ViewModel. -->
+        <Border Grid.Row="1" Classes="ListPanel">
+            <ListBox ItemsSource="{Binding Equipment}"
+                     SelectedItem="{Binding SelectedEquipment}"
+                     Background="Transparent"
+                     BorderThickness="0">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:EquipmentRowViewModel">
+                            <Border Classes="Row">
+                                <Grid ColumnDefinitions="48,*,Auto">
+                                    <TextBlock Grid.Column="0" Text="{Binding Id, StringFormat='#{0}'}" Classes="MutedText" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" FontWeight="Medium" />
+                                    <Border Grid.Column="2" Classes="StatusBadge" Classes.Available="{Binding IsAvailable}">
+                                        <TextBlock Text="{Binding StatusText}" Classes="BadgeText" />
+                                    </Border>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+
+        <!-- Part E: Borrow Equipment interaction. Selecting a row above sets
+             SelectedEquipment; this panel just collects the remaining input
+             and invokes BorrowCommand, which calls BorrowEquipmentService. -->
+        <Border Grid.Row="2" Classes="FormPanel" Margin="0,12,0,0">
+            <StackPanel Spacing="12">
+                <TextBlock Text="Borrow Equipment" Classes="FormHeader" />
+
+                <Grid ColumnDefinitions="*,*,*,Auto" ColumnSpacing="16">
+
+                    <StackPanel Grid.Column="0" Spacing="4">
+                        <TextBlock Text="Student" Classes="FieldLabel" />
+                        <ComboBox ItemsSource="{Binding Students}"
+                                  SelectedItem="{Binding SelectedStudent}"
+                                  PlaceholderText="Select a student"
+                                  HorizontalAlignment="Stretch">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="domain:Student">
+                                    <TextBlock Text="{Binding Name}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Spacing="4">
+                        <TextBlock Text="Equipment" Classes="FieldLabel" />
+                        <TextBox Text="{Binding SelectedEquipment.Name, Mode=OneWay}"
+                                  PlaceholderText="Select from the list above"
+                                  IsReadOnly="True" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" Spacing="4">
+                        <TextBlock Text="Expected Return Date" Classes="FieldLabel" />
+                        <DatePicker SelectedDate="{Binding ExpectedReturnDate}" HorizontalAlignment="Stretch" />
+                    </StackPanel>
+
+                    <Button Grid.Column="3"
+                            Content="Borrow Equipment"
+                            Classes="PrimaryButton"
+                            VerticalAlignment="Bottom"
+                            Command="{Binding BorrowCommand}" />
+                </Grid>
+
+                <TextBlock Text="{Binding StatusMessage}"
+                           Classes="StatusMessage"
+                           Classes.Error="{Binding IsError}"
+                           IsVisible="{Binding HasStatusMessage}" />
+            </StackPanel>
+        </Border>
+
+    </Grid>
+
+</UserControl>
