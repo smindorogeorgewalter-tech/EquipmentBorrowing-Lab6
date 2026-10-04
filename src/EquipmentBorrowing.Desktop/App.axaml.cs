@@ -4,7 +4,9 @@ using Avalonia.Markup.Xaml;
 using EquipmentBorrowing.Application.Interfaces;
 using EquipmentBorrowing.Application.Services;
 using EquipmentBorrowing.Desktop.ViewModels;
+using EquipmentBorrowing.Infrastructure.Persistence;
 using EquipmentBorrowing.Infrastructure.Repositories;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 
@@ -31,6 +33,16 @@ public partial class App : Avalonia.Application
         ConfigureServices(services);
         Services = services.BuildServiceProvider();
 
+        // Apply any pending migrations and seed initial data (only if the
+        // tables are empty). This runs once at startup and never wipes the database.
+        using (var scope = Services.CreateScope())
+        {
+            // ADDED: keep the context in a variable so the SQL inspector can reuse it
+            var db = scope.ServiceProvider.GetRequiredService<EquipmentBorrowingDbContext>();
+            DatabaseInitializer.Initialize(db);
+            SqlInspector.WriteGeneratedSql(db);
+        }
+
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             desktop.MainWindow = new MainWindow
@@ -44,13 +56,16 @@ public partial class App : Avalonia.Application
 
     private static void ConfigureServices(IServiceCollection services)
     {
-        // Infrastructure - registered as singletons so every ViewModel
-        // shares the same in-memory data. If these were Transient, each
-        // view would get its own empty repository and application state
-        // would appear to "reset" when navigating.
-        services.AddSingleton<IStudentRepository, InMemoryStudentRepository>();
-        services.AddSingleton<IEquipmentRepository, InMemoryEquipmentRepository>();
-        services.AddSingleton<IBorrowingRepository, InMemoryBorrowingRepository>();
+        // Infrastructure now uses SQLite through EF Core instead of
+        // in-memory lists. The interfaces are the same, so the application
+        // services and ViewModels do not change.
+        services.AddDbContext<EquipmentBorrowingDbContext>(options =>
+            options.UseSqlite(DatabasePaths.ConnectionString));
+
+        services.AddScoped<IStudentRepository, EfStudentRepository>();
+        services.AddScoped<IEquipmentRepository, EfEquipmentRepository>();
+        services.AddScoped<IBorrowingRepository, EfBorrowingRepository>();
+        services.AddScoped<BorrowingQueries>();
 
         // Application services - stateless, so Transient is fine.
         services.AddTransient<BorrowEquipmentService>();
