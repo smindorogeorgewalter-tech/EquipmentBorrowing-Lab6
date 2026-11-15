@@ -1,3 +1,4 @@
+
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
@@ -33,12 +34,12 @@ public partial class App : Avalonia.Application
         ConfigureServices(services);
         Services = services.BuildServiceProvider();
 
-        // Apply any pending migrations and seed initial data (only if the
-        // tables are empty). This runs once at startup and never wipes the database.
+        // Apply pending PostgreSQL migrations and initialize seed data.
         using (var scope = Services.CreateScope())
         {
-            // ADDED: keep the context in a variable so the SQL inspector can reuse it
-            var db = scope.ServiceProvider.GetRequiredService<EquipmentBorrowingDbContext>();
+            var db = scope.ServiceProvider
+                .GetRequiredService<EquipmentBorrowingDbContext>();
+
             DatabaseInitializer.Initialize(db);
             SqlInspector.WriteGeneratedSql(db);
         }
@@ -56,22 +57,21 @@ public partial class App : Avalonia.Application
 
     private static void ConfigureServices(IServiceCollection services)
     {
-        // Infrastructure now uses SQLite through EF Core instead of
-        // in-memory lists. The interfaces are the same, so the application
-        // services and ViewModels do not change.
+        // PostgreSQL database configuration through Npgsql.
         services.AddDbContext<EquipmentBorrowingDbContext>(options =>
-            options.UseSqlite(DatabasePaths.ConnectionString));
+            options.UseNpgsql(DatabaseConnection.ConnectionString));
 
+        // Repository registrations.
         services.AddScoped<IStudentRepository, EfStudentRepository>();
         services.AddScoped<IEquipmentRepository, EfEquipmentRepository>();
         services.AddScoped<IBorrowingRepository, EfBorrowingRepository>();
         services.AddScoped<BorrowingQueries>();
 
-        // Application services - stateless, so Transient is fine.
+        // Application services.
         services.AddTransient<BorrowEquipmentService>();
         services.AddTransient<ReturnEquipmentService>();
 
-        // ViewModels
+        // ViewModels.
         services.AddTransient<EquipmentViewModel>();
         services.AddTransient<BorrowingsViewModel>();
         services.AddSingleton<MainWindowViewModel>();

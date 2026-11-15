@@ -1,14 +1,16 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 
 namespace EquipmentBorrowing.Infrastructure.Persistence;
 
-public class EquipmentBorrowingDbContextFactory : IDesignTimeDbContextFactory<EquipmentBorrowingDbContext>
+public class EquipmentBorrowingDbContextFactory
+    : IDesignTimeDbContextFactory<EquipmentBorrowingDbContext>
 {
     public EquipmentBorrowingDbContext CreateDbContext(string[] args)
     {
         var options = new DbContextOptionsBuilder<EquipmentBorrowingDbContext>()
-            .UseSqlite(DatabasePaths.ConnectionString)
+            .UseNpgsql(DatabaseConnection.ConnectionString)
             .Options;
 
         return new EquipmentBorrowingDbContext(options);
