@@ -1,4 +1,5 @@
-﻿using EquipmentBorrowing.Domain;
+﻿
+using EquipmentBorrowing.Domain;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -8,30 +9,39 @@ public class BorrowingConfiguration : IEntityTypeConfiguration<Borrowing>
 {
     public void Configure(EntityTypeBuilder<Borrowing> builder)
     {
-        builder.ToTable("Borrowings");
+        builder.ToTable("Borrowings", table =>
+            table.HasCheckConstraint(
+                "CK_Borrowings_ExpectedReturnAfterBorrow",
+                "\"ExpectedReturnDate\" > \"BorrowDate\""));
 
         builder.HasKey(b => b.Id);
+
         builder.Property(b => b.BorrowDate).IsRequired();
         builder.Property(b => b.ExpectedReturnDate).IsRequired();
 
-        // Stored as text ("Active" / "Returned") so it is readable in SQL
         builder.Property(b => b.Status)
             .HasConversion<string>()
             .HasMaxLength(20)
             .IsRequired();
 
-        // One student -> many borrowings
+        // One student -> many borrowing records.
         builder.HasOne<Student>()
             .WithMany()
             .HasForeignKey(b => b.StudentId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // One equipment -> many borrowings over time
+        // One equipment -> many borrowing records over time.
         builder.HasOne<Equipment>()
             .WithMany()
             .HasForeignKey(b => b.EquipmentId)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasIndex(b => b.Status);
+
+        // An equipment item can have only one active borrowing.
+        builder.HasIndex(b => b.EquipmentId)
+            .IsUnique()
+            .HasDatabaseName("IX_Borrowings_EquipmentId_Active")
+            .HasFilter("\"Status\" = 'Active'");
     }
 }
