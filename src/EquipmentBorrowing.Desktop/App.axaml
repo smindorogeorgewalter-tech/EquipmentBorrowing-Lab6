@@ -5,21 +5,27 @@
              x:Class="EquipmentBorrowing.Desktop.App"
              RequestedThemeVariant="Light">
 
-    <Application.DataTemplates>
-        <!-- Maps each section ViewModel to its View. MainWindow just sets
+	<Application.DataTemplates>
+		<!-- Maps each section ViewModel to its View. MainWindow just sets
              ContentControl.Content to a ViewModel; Avalonia resolves the
              matching View automatically through these templates. -->
-        <DataTemplate DataType="vm:EquipmentViewModel">
-            <views:EquipmentView />
-        </DataTemplate>
-        <DataTemplate DataType="vm:BorrowingsViewModel">
-            <views:BorrowingsView />
-        </DataTemplate>
-    </Application.DataTemplates>
 
-    <Application.Styles>
-        <FluentTheme />
-        <StyleInclude Source="avares://EquipmentBorrowing.Desktop/Styles/AppStyles.axaml" />
-    </Application.Styles>
+		<DataTemplate DataType="vm:EquipmentViewModel">
+			<views:EquipmentView />
+		</DataTemplate>
+
+		<DataTemplate DataType="vm:BorrowingsViewModel">
+			<views:BorrowingsView />
+		</DataTemplate>
+
+		<DataTemplate DataType="vm:StudentsViewModel">
+			<views:StudentsView />
+		</DataTemplate>
+	</Application.DataTemplates>
+
+	<Application.Styles>
+		<FluentTheme />
+		<StyleInclude Source="avares://EquipmentBorrowing.Desktop/Styles/AppStyles.axaml" />
+	</Application.Styles>
 
 </Application>

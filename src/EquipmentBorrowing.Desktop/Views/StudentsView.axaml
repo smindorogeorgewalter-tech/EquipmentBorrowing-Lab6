@@ -1,0 +1,68 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:EquipmentBorrowing.Desktop.ViewModels"
+             x:Class="EquipmentBorrowing.Desktop.Views.StudentsView"
+             x:DataType="vm:StudentsViewModel">
+
+	<Grid RowDefinitions="Auto,*" RowSpacing="16">
+		<StackPanel Grid.Row="0" Spacing="6">
+			<TextBlock Text="Students" Classes="SectionHeader" />
+			<TextBlock Text="Register and manage student records."
+                       Classes="MutedText" />
+		</StackPanel>
+
+		<Grid Grid.Row="1" ColumnDefinitions="*,320" ColumnSpacing="20">
+			<Border Grid.Column="0" Classes="ListPanel">
+				<StackPanel Spacing="10">
+					<TextBlock Text="Registered Students" Classes="FormHeader" />
+
+					<ListBox ItemsSource="{Binding Students}"
+                             SelectedItem="{Binding SelectedStudent}">
+						<ListBox.ItemTemplate>
+							<DataTemplate>
+								<StackPanel Spacing="3" Margin="6">
+									<TextBlock Text="{Binding StudentNumber}"
+                                               FontWeight="SemiBold" />
+									<TextBlock Text="{Binding Name}" />
+									<TextBlock Text="{Binding ContactInformation}"
+                                               Classes="MutedText" />
+								</StackPanel>
+							</DataTemplate>
+						</ListBox.ItemTemplate>
+					</ListBox>
+				</StackPanel>
+			</Border>
+
+			<Border Grid.Column="1" Classes="FormPanel">
+				<StackPanel Spacing="12">
+					<TextBlock Text="Register New Student"
+                               Classes="FormHeader" />
+
+					<TextBlock Text="Student Number" Classes="FieldLabel" />
+					<TextBox Text="{Binding StudentNumber}"
+                             PlaceholderText="e.g. STU-004" />
+
+					<TextBlock Text="Full Name" Classes="FieldLabel" />
+					<TextBox Text="{Binding Name}"
+                             PlaceholderText="Enter full name" />
+
+					<TextBlock Text="Contact Information (Optional)"
+                               Classes="FieldLabel" />
+					<TextBox Text="{Binding ContactInformation}"
+                             PlaceholderText="Email or phone number" />
+
+					<Button Content="Register Student"
+                            Classes="PrimaryButton"
+                            Command="{Binding RegisterCommand}"
+                            HorizontalAlignment="Stretch" />
+
+					<TextBlock Text="{Binding StatusMessage}"
+                               Classes="StatusMessage"
+                               Classes.Error="{Binding IsError}"
+                               TextWrapping="Wrap"
+                               IsVisible="{Binding HasStatusMessage}" />
+				</StackPanel>
+			</Border>
+		</Grid>
+	</Grid>
+</UserControl>

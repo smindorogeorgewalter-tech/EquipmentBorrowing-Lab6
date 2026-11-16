@@ -16,8 +16,12 @@ public class BorrowingConfiguration : IEntityTypeConfiguration<Borrowing>
 
         builder.HasKey(b => b.Id);
 
-        builder.Property(b => b.BorrowDate).IsRequired();
-        builder.Property(b => b.ExpectedReturnDate).IsRequired();
+        builder.Property(b => b.BorrowDate)
+            .IsRequired();
+
+        builder.Property(b => b.ExpectedReturnDate)
+            .HasColumnType("date")
+            .IsRequired();
 
         builder.Property(b => b.Status)
             .HasConversion<string>()

@@ -1,3 +1,4 @@
+
 using EquipmentBorrowing.Application.Interfaces;
 using EquipmentBorrowing.Domain;
 using System.Collections.Generic;
@@ -8,11 +9,20 @@ namespace EquipmentBorrowing.Infrastructure.Repositories;
 
 public class InMemoryEquipmentRepository : IEquipmentRepository
 {
-    // Pre-loading some fake equipment into memory
     private readonly List<Equipment> _equipment = new()
     {
-        new Equipment { Id = 1, Name = "Oscilloscope" },
-        new Equipment { Id = 2, Name = "Multimeter" }
+        new Equipment
+        {
+            Id = 1,
+            EquipmentIdentifier = "EQ-001",
+            Name = "Oscilloscope"
+        },
+        new Equipment
+        {
+            Id = 2,
+            EquipmentIdentifier = "EQ-002",
+            Name = "Multimeter"
+        }
     };
 
     public Task<Equipment?> GetByIdAsync(int id) =>

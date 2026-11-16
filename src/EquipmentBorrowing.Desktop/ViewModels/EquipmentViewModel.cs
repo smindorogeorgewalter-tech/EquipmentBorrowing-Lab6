@@ -5,6 +5,7 @@ using EquipmentBorrowing.Application.Services;
 using EquipmentBorrowing.Domain;
 using System;
 using System.Collections.ObjectModel;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace EquipmentBorrowing.Desktop.ViewModels;
@@ -14,6 +15,7 @@ public partial class EquipmentViewModel : ViewModelBase
     private readonly IEquipmentRepository _equipmentRepository;
     private readonly IStudentRepository _studentRepository;
     private readonly BorrowEquipmentService _borrowEquipmentService;
+    private readonly SemaphoreSlim _loadLock = new(1, 1);
 
     /// <summary>Raised after a borrow succeeds, so other sections (Active
     /// Borrowings) can refresh themselves.</summary>
@@ -52,34 +54,54 @@ public partial class EquipmentViewModel : ViewModelBase
 
     public async Task LoadAsync()
     {
-        var equipment = await _equipmentRepository.GetAllAsync();
-        var previouslySelectedId = SelectedEquipment?.Id;
-
-        Equipment.Clear();
-        foreach (var item in equipment)
+        await _loadLock.WaitAsync();
+        try
         {
-            Equipment.Add(new EquipmentRowViewModel(item));
-        }
+            var equipment = await _equipmentRepository.GetAllAsync();
+            var previouslySelectedEquipmentId = SelectedEquipment?.Id;
 
-        if (previouslySelectedId is not null)
-        {
-            foreach (var row in Equipment)
+            Equipment.Clear();
+            foreach (var item in equipment)
             {
-                if (row.Id == previouslySelectedId)
+                Equipment.Add(new EquipmentRowViewModel(item));
+            }
+
+            if (previouslySelectedEquipmentId is not null)
+            {
+                foreach (var row in Equipment)
                 {
-                    SelectedEquipment = row;
-                    break;
+                    if (row.Id == previouslySelectedEquipmentId)
+                    {
+                        SelectedEquipment = row;
+                        break;
+                    }
                 }
             }
-        }
 
-        if (Students.Count == 0)
-        {
             var students = await _studentRepository.GetAllAsync();
+            var previouslySelectedStudentId = SelectedStudent?.Id;
+
+            Students.Clear();
             foreach (var student in students)
             {
                 Students.Add(student);
             }
+
+            if (previouslySelectedStudentId is not null)
+            {
+                foreach (var student in Students)
+                {
+                    if (student.Id == previouslySelectedStudentId)
+                    {
+                        SelectedStudent = student;
+                        break;
+                    }
+                }
+            }
+        }
+        finally
+        {
+            _loadLock.Release();
         }
     }
 

@@ -70,10 +70,13 @@ public partial class App : Avalonia.Application
         // Application services.
         services.AddTransient<BorrowEquipmentService>();
         services.AddTransient<ReturnEquipmentService>();
+        services.AddTransient<RegisterStudentService>();
 
         // ViewModels.
         services.AddTransient<EquipmentViewModel>();
         services.AddTransient<BorrowingsViewModel>();
+        services.AddTransient<StudentsViewModel>();
+
         services.AddSingleton<MainWindowViewModel>();
     }
 }
