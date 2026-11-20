@@ -59,42 +59,82 @@ public class BorrowingQueries : IBorrowingReadRepository
     public async Task<IReadOnlyList<BorrowingDetails>> SearchAsync(
         string? search, BorrowingStatus? status, string sort, bool descending)
     {
-        var query = DetailedBorrowingsQuery();
+        var query =
+            from borrowing in _context.Borrowings.AsNoTracking()
+            join student in _context.Students.AsNoTracking() on borrowing.StudentId equals student.Id
+            join equipment in _context.Equipment.AsNoTracking() on borrowing.EquipmentId equals equipment.Id
+            select new { borrowing, student, equipment };
+
         if (status is not null)
-            query = query.Where(row => row.Status == status);
+            query = query.Where(row => row.borrowing.Status == status);
 
         if (!string.IsNullOrWhiteSpace(search))
         {
             var term = search.Trim().ToLowerInvariant();
-            query = query.Where(row => row.StudentName.ToLower().Contains(term)
-                || row.StudentNumber.ToLower().Contains(term)
-                || row.EquipmentName.ToLower().Contains(term));
+            query = query.Where(row => row.student.Name.ToLower().Contains(term)
+                || row.student.StudentNumber.ToLower().Contains(term)
+                || row.equipment.Name.ToLower().Contains(term));
         }
 
-        query = sort == "expectedReturnDate"
+        var ordered = sort == "expectedReturnDate"
             ? descending
-                ? query.OrderByDescending(row => row.ExpectedReturnDate).ThenBy(row => row.Id)
-                : query.OrderBy(row => row.ExpectedReturnDate).ThenBy(row => row.Id)
+                ? query.OrderByDescending(row => row.borrowing.ExpectedReturnDate).ThenBy(row => row.borrowing.Id)
+                : query.OrderBy(row => row.borrowing.ExpectedReturnDate).ThenBy(row => row.borrowing.Id)
             : descending
-                ? query.OrderByDescending(row => row.BorrowedDate).ThenBy(row => row.Id)
-                : query.OrderBy(row => row.BorrowedDate).ThenBy(row => row.Id);
+                ? query.OrderByDescending(row => row.borrowing.BorrowDate).ThenBy(row => row.borrowing.Id)
+                : query.OrderBy(row => row.borrowing.BorrowDate).ThenBy(row => row.borrowing.Id);
 
-        return await query.ToListAsync();
+        return await ordered.Select(row => new BorrowingDetails(
+            row.borrowing.Id,
+            row.borrowing.StudentId,
+            row.borrowing.EquipmentId,
+            row.borrowing.BorrowDate,
+            row.borrowing.ExpectedReturnDate,
+            row.borrowing.ReturnedDate,
+            row.borrowing.Status,
+            row.student.StudentNumber,
+            row.student.Name,
+            row.equipment.EquipmentIdentifier,
+            row.equipment.Name)).ToListAsync();
     }
 
     public async Task<IReadOnlyList<BorrowingDetails>> GetForStudentAsync(int studentId) =>
-        await DetailedBorrowingsQuery()
-            .Where(row => row.StudentId == studentId)
-            .OrderBy(row => row.BorrowedDate)
-            .ThenBy(row => row.Id)
-            .ToListAsync();
+        await (from borrowing in _context.Borrowings.AsNoTracking()
+               join student in _context.Students.AsNoTracking() on borrowing.StudentId equals student.Id
+               join equipment in _context.Equipment.AsNoTracking() on borrowing.EquipmentId equals equipment.Id
+               where borrowing.StudentId == studentId
+               orderby borrowing.BorrowDate, borrowing.Id
+               select new BorrowingDetails(
+                   borrowing.Id,
+                   borrowing.StudentId,
+                   borrowing.EquipmentId,
+                   borrowing.BorrowDate,
+                   borrowing.ExpectedReturnDate,
+                   borrowing.ReturnedDate,
+                   borrowing.Status,
+                   student.StudentNumber,
+                   student.Name,
+                   equipment.EquipmentIdentifier,
+                   equipment.Name)).ToListAsync();
 
     public async Task<IReadOnlyList<BorrowingDetails>> GetForEquipmentAsync(int equipmentId) =>
-        await DetailedBorrowingsQuery()
-            .Where(row => row.EquipmentId == equipmentId)
-            .OrderBy(row => row.BorrowedDate)
-            .ThenBy(row => row.Id)
-            .ToListAsync();
+        await (from borrowing in _context.Borrowings.AsNoTracking()
+               join student in _context.Students.AsNoTracking() on borrowing.StudentId equals student.Id
+               join equipment in _context.Equipment.AsNoTracking() on borrowing.EquipmentId equals equipment.Id
+               where borrowing.EquipmentId == equipmentId
+               orderby borrowing.BorrowDate, borrowing.Id
+               select new BorrowingDetails(
+                   borrowing.Id,
+                   borrowing.StudentId,
+                   borrowing.EquipmentId,
+                   borrowing.BorrowDate,
+                   borrowing.ExpectedReturnDate,
+                   borrowing.ReturnedDate,
+                   borrowing.Status,
+                   student.StudentNumber,
+                   student.Name,
+                   equipment.EquipmentIdentifier,
+                   equipment.Name)).ToListAsync();
 
     private IQueryable<BorrowingDetails> DetailedBorrowingsQuery() =>
         from borrowing in _context.Borrowings.AsNoTracking()
