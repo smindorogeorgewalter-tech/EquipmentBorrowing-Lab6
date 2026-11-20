@@ -283,6 +283,97 @@ Explanation: the student id is sent as a SQL parameter (`@studentId`) instead of
 
 Using LINQ does not remove SQL concepts: the joins, filters, ordering and keys above are still what the database executes.
 
+---
+
+# Laboratory Activity 5 - API Integration and Acceptance Testing
+
+This section describes the current Activity 5 architecture. Earlier activity notes are retained in this README as project history; the Activity 5 setup below is the current way to run the solution.
+
+## 1. Team and continuity baseline
+
+- Aidrian Wyn M. Brillo - 2023303534
+- George Walter Mindoro - 2022304036
+- Activity 4 baseline: commit `6e2d90d96f02566fbb06e38232c97f4f9f3ba8aa`, the `activity4-postgresql` branch head preserved in the user-supplied `Brillo&Mindoro_Act4_Submission.zip` archive.
+- The baseline source snapshot and continuity limits are recorded in [`docs/lab5-baseline.md`](docs/lab5-baseline.md). No `lab4-submitted` tag was added because the archive contained no submission receipt to authenticate a separate submitted tag.
+- The completed revision is tagged `lab5-submitted` in Git.
+
+## 2. Current architecture
+
+```text
+Avalonia Views and ViewModels
+          │ asynchronous JSON over HTTP
+          ▼
+EquipmentBorrowing.Api (/api/v1)
+          │ application services and repository interfaces
+          ▼
+EquipmentBorrowing.Application + Domain
+          │ EF Core repositories, transaction and row locks
+          ▼
+PostgreSQL
+
+Desktop also references EquipmentBorrowing.Contracts for the shared JSON shapes.
+Desktop does not reference Application, Infrastructure, EF Core, or PostgreSQL.
+```
+
+The API is independently runnable and owns validation, state changes, dates, and error mapping. Checkout operations acquire PostgreSQL row locks and run inside a single EF transaction. The Avalonia client uses asynchronous HTTP, refreshes after successful changes, shows API validation/server feedback, distinguishes an absent HTTP response from HTTP 500, and does not retry a mutation whose outcome may be unknown.
+
+## 3. Local setup
+
+Prerequisites: .NET 10 SDK and PostgreSQL. Keep the connection string in a process environment variable; never commit it.
+
+1. Create a **disposable** database named `equipmentborrow_lab5` in local PostgreSQL.
+2. In PowerShell, set the connection string and apply migrations from the repository root:
+
+   ```powershell
+   $env:EQUIPMENTBORROWING_DB_CONNECTION = "Host=localhost;Database=equipmentborrow_lab5;Username=postgres;Password=<your-local-password>"
+   dotnet tool install --global dotnet-ef --version 10.0.12
+   dotnet ef database update --project src/EquipmentBorrowing.Infrastructure --startup-project src/EquipmentBorrowing.Api
+   ```
+
+   If `dotnet-ef` 10 is already installed, skip the install command. The design-time context factory uses the same environment variable as the API.
+3. Restore the test fixture in that disposable database. `docs/reset_lab5_dataset.sql` first checks that the active database name is exactly `equipmentborrow_lab5`, then resets it to the instructor's S1-S4 and E1-E7 data. It is destructive and must not be run against any other database.
+4. Start the API in a PowerShell window:
+
+   ```powershell
+   $env:EQUIPMENTBORROWING_DB_CONNECTION = "Host=localhost;Database=equipmentborrow_lab5;Username=postgres;Password=<your-local-password>"
+   $env:EQUIPMENTBORROWING_CLOCK_DATE = "2026-11-10"
+   dotnet run --project src/EquipmentBorrowing.Api --urls http://localhost:5080
+   ```
+
+   `EQUIPMENTBORROWING_CLOCK_DATE` is optional; omit it to use the API host's local date. Set it to the documented fixture date when running the supplied dated cases.
+5. In a second PowerShell window, start Avalonia:
+
+   ```powershell
+   $env:EQUIPMENTBORROWING_API_BASE_URL = "http://localhost:5080/"
+   dotnet run --project src/EquipmentBorrowing.Desktop
+   ```
+
+   The desktop can point to another API URL using `EQUIPMENTBORROWING_API_BASE_URL`. Its default is `http://localhost:5080/`.
+
+For an independent API-only check, use `GET http://localhost:5080/healthz` and `GET http://localhost:5080/openapi/v1.json`. The API contract is summarized in [`docs/api-contract.md`](docs/api-contract.md); the complete machine-readable contract is at [`src/EquipmentBorrowing.Api/openapi.json`](src/EquipmentBorrowing.Api/openapi.json).
+
+## 4. Migrations and persistence notes
+
+The original PostgreSQL migrations are preserved. `20261120150000_AddReturnedDate` adds a nullable date field so newly returned items retain the actual server-local return date. The Activity 4 schema did not record historical return dates, so old returned rows remain with `ReturnedDate = NULL`; the migration does not fabricate values. New returns save the date and retain the original borrowing row and relationships.
+
+The API does not migrate or seed an arbitrary database at startup. Apply migrations explicitly, then use the guarded SQL fixture only in the named disposable database. For a new local schema, EF will run the preserved migrations in order.
+
+## 5. Traceability and acceptance record
+
+- The completed UC-01 through UC-16 implementation-reference matrix is in [`docs/lab5-traceability.md`](docs/lab5-traceability.md).
+- One consolidated T01-T08 execution record is in [`docs/lab5-acceptance-record.md`](docs/lab5-acceptance-record.md). It distinguishes the successful solution build from acceptance results and marks every unexecuted acceptance case **Not run**.
+- Run each T01-T08 case from the Activity 5 reference against the disposable database. Reset the fixture before each case, resolve IDs through the API, capture request and response bodies, and save fresh PostgreSQL reads for mutations and rollback. Never record a status as Pass from an HTTP response alone.
+
+## 6. Completed revision
+
+The Activity 5 source revision is marked by the Git tag `lab5-submitted`. Resolve its commit with `git rev-parse 'lab5-submitted^{commit}'`. The original Activity 4 commit history remains in the repository.
+
+---
+
+# Archived Earlier-Activity Notes
+
+The following persistence demonstration and screenshots are carried over from earlier work. They document the prior SQLite workflow and are not Activity 5 PostgreSQL API acceptance evidence; see [`docs/lab5-acceptance-record.md`](docs/lab5-acceptance-record.md) for the Activity 5 execution status.
+
 ### Tracking and no-tracking queries
 
 | Operation | Behavior | Why |

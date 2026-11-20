@@ -14,8 +14,8 @@ class Program
         var equipmentRepo = new InMemoryEquipmentRepository();
         var borrowingRepo = new InMemoryBorrowingRepository();
 
-        var borrowService = new BorrowEquipmentService(studentRepo, equipmentRepo, borrowingRepo);
-        var returnService = new ReturnEquipmentService(borrowingRepo, equipmentRepo, studentRepo);
+        var borrowService = new BorrowEquipmentService(studentRepo, equipmentRepo, borrowingRepo, TimeProvider.System);
+        var returnService = new ReturnEquipmentService(borrowingRepo, equipmentRepo, studentRepo, TimeProvider.System);
 
         Console.WriteLine("--- Campus Equipment Borrowing System ---\n");
 

@@ -1,68 +1,59 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:EquipmentBorrowing.Desktop.ViewModels"
+             xmlns:contracts="using:EquipmentBorrowing.Contracts"
              x:Class="EquipmentBorrowing.Desktop.Views.StudentsView"
              x:DataType="vm:StudentsViewModel">
 
-	<Grid RowDefinitions="Auto,*" RowSpacing="16">
-		<StackPanel Grid.Row="0" Spacing="6">
-			<TextBlock Text="Students" Classes="SectionHeader" />
-			<TextBlock Text="Register and manage student records."
-                       Classes="MutedText" />
-		</StackPanel>
+    <Grid RowDefinitions="Auto,*" RowSpacing="16">
+        <StackPanel Grid.Row="0" Spacing="6">
+            <TextBlock Text="Students" Classes="SectionHeader" />
+            <TextBlock Text="Register, edit, and manage borrowing eligibility." Classes="MutedText" />
+            <TextBlock Text="Loading from API..." Classes="MutedText" IsVisible="{Binding IsLoading}" />
+        </StackPanel>
 
-		<Grid Grid.Row="1" ColumnDefinitions="*,320" ColumnSpacing="20">
-			<Border Grid.Column="0" Classes="ListPanel">
-				<StackPanel Spacing="10">
-					<TextBlock Text="Registered Students" Classes="FormHeader" />
+        <Grid Grid.Row="1" ColumnDefinitions="*,340" ColumnSpacing="20">
+            <Border Grid.Column="0" Classes="ListPanel">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Registered Students" Classes="FormHeader" />
+                    <ListBox ItemsSource="{Binding Students}" SelectedItem="{Binding SelectedStudent}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="contracts:StudentDto">
+                                <Grid ColumnDefinitions="*,Auto" Margin="6">
+                                    <StackPanel Spacing="3">
+                                        <TextBlock Text="{Binding StudentNumber}" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding FullName}" />
+                                        <TextBlock Text="{Binding Contact}" Classes="MutedText" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="1" Text="{Binding IsEligible, StringFormat='Eligible: {0}'}"
+                                               Classes="MutedText" VerticalAlignment="Center" Margin="10,0,0,0" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </StackPanel>
+            </Border>
 
-					<ListBox ItemsSource="{Binding Students}"
-                             SelectedItem="{Binding SelectedStudent}">
-						<ListBox.ItemTemplate>
-							<DataTemplate>
-								<StackPanel Spacing="3" Margin="6">
-									<TextBlock Text="{Binding StudentNumber}"
-                                               FontWeight="SemiBold" />
-									<TextBlock Text="{Binding Name}" />
-									<TextBlock Text="{Binding ContactInformation}"
-                                               Classes="MutedText" />
-								</StackPanel>
-							</DataTemplate>
-						</ListBox.ItemTemplate>
-					</ListBox>
-				</StackPanel>
-			</Border>
-
-			<Border Grid.Column="1" Classes="FormPanel">
-				<StackPanel Spacing="12">
-					<TextBlock Text="Register New Student"
-                               Classes="FormHeader" />
-
-					<TextBlock Text="Student Number" Classes="FieldLabel" />
-					<TextBox Text="{Binding StudentNumber}"
-                             PlaceholderText="e.g. STU-004" />
-
-					<TextBlock Text="Full Name" Classes="FieldLabel" />
-					<TextBox Text="{Binding Name}"
-                             PlaceholderText="Enter full name" />
-
-					<TextBlock Text="Contact Information (Optional)"
-                               Classes="FieldLabel" />
-					<TextBox Text="{Binding ContactInformation}"
-                             PlaceholderText="Email or phone number" />
-
-					<Button Content="Register Student"
-                            Classes="PrimaryButton"
-                            Command="{Binding RegisterCommand}"
-                            HorizontalAlignment="Stretch" />
-
-					<TextBlock Text="{Binding StatusMessage}"
-                               Classes="StatusMessage"
-                               Classes.Error="{Binding IsError}"
-                               TextWrapping="Wrap"
+            <Border Grid.Column="1" Classes="FormPanel">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="{Binding FormTitle}" Classes="FormHeader" />
+                    <TextBlock Text="Student Number" Classes="FieldLabel" />
+                    <TextBox Text="{Binding StudentNumber}" PlaceholderText="e.g. ST-500" />
+                    <TextBlock Text="Full Name" Classes="FieldLabel" />
+                    <TextBox Text="{Binding Name}" PlaceholderText="Enter full name" />
+                    <TextBlock Text="Contact Information (Optional)" Classes="FieldLabel" />
+                    <TextBox Text="{Binding ContactInformation}" PlaceholderText="Email or phone number" />
+                    <Button Content="{Binding SaveButtonText}" Classes="PrimaryButton"
+                            Command="{Binding RegisterCommand}" HorizontalAlignment="Stretch" />
+                    <Button Content="Clear / New Student" Command="{Binding ClearFormCommand}"
+                            IsVisible="{Binding HasSelectedStudent}" HorizontalAlignment="Stretch" />
+                    <Button Content="Toggle Borrowing Eligibility" Command="{Binding ToggleEligibilityCommand}"
+                            IsVisible="{Binding HasSelectedStudent}" HorizontalAlignment="Stretch" />
+                    <TextBlock Text="{Binding StatusMessage}" Classes="StatusMessage"
+                               Classes.Error="{Binding IsError}" TextWrapping="Wrap"
                                IsVisible="{Binding HasStatusMessage}" />
-				</StackPanel>
-			</Border>
-		</Grid>
-	</Grid>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
 </UserControl>

@@ -39,6 +39,9 @@ namespace EquipmentBorrowing.Infrastructure.Migrations
                     b.Property<DateTime>("ExpectedReturnDate")
                         .HasColumnType("date");
 
+                    b.Property<DateTime?>("ReturnedDate")
+                        .HasColumnType("date");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(20)

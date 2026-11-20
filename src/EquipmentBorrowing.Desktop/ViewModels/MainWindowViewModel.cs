@@ -39,9 +39,11 @@ public partial class MainWindowViewModel : ViewModelBase
         BorrowingsViewModel.EquipmentReturned +=
             async () => await EquipmentViewModel.LoadAsync();
 
-        // Refresh Equipment student dropdown after registering a new student.
-        StudentsViewModel.StudentRegistered +=
+        // Keep selectors and views current after API mutations.
+        StudentsViewModel.StudentChanged +=
             async () => await EquipmentViewModel.LoadAsync();
+        EquipmentViewModel.EquipmentChanged +=
+            async () => await BorrowingsViewModel.LoadAsync();
 
         _ = InitializeAsync();
     }

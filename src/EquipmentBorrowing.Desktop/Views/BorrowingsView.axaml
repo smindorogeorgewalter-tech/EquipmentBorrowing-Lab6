@@ -4,23 +4,39 @@
              x:Class="EquipmentBorrowing.Desktop.Views.BorrowingsView"
              x:DataType="vm:BorrowingsViewModel">
 
-    <Grid RowDefinitions="Auto,*,Auto">
+    <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" RowSpacing="12">
+        <StackPanel Grid.Row="0" Spacing="2">
+            <TextBlock Text="Borrowing History" Classes="SectionHeader" />
+            <TextBlock Text="Loading from API..." Classes="MutedText" IsVisible="{Binding IsLoading}" />
+        </StackPanel>
 
-        <TextBlock Grid.Row="0" Text="Active Borrowings" Classes="SectionHeader" Margin="0,0,0,12" />
+        <Grid Grid.Row="1" ColumnDefinitions="2*,*,*,*,Auto" ColumnSpacing="8">
+            <TextBox Grid.Column="0" Text="{Binding Search}" PlaceholderText="Search student or equipment" />
+            <ComboBox Grid.Column="1" ItemsSource="{Binding StatusOptions}" SelectedItem="{Binding StatusFilter}" />
+            <ComboBox Grid.Column="2" ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SortField}" />
+            <ComboBox Grid.Column="3" ItemsSource="{Binding DirectionOptions}" SelectedItem="{Binding SortDirection}" />
+            <Button Grid.Column="4" Content="Refresh" Command="{Binding RefreshCommand}" />
+        </Grid>
 
-        <Border Grid.Row="1" Classes="ListPanel">
+        <Border Grid.Row="2" Classes="ListPanel">
             <ScrollViewer>
-                <ListBox ItemsSource="{Binding ActiveBorrowings}"
-                         SelectedItem="{Binding SelectedBorrowing}"
+                <ListBox ItemsSource="{Binding Borrowings}" SelectedItem="{Binding SelectedBorrowing}"
                          Background="Transparent">
                     <ListBox.ItemTemplate>
                         <DataTemplate x:DataType="vm:BorrowingRowViewModel">
-                            <Grid ColumnDefinitions="48,*,*,Auto,Auto" ColumnSpacing="16" Margin="4">
-                                <TextBlock Grid.Column="0" Text="{Binding Id, StringFormat='#{0}'}" Classes="MutedText" VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="1" Text="{Binding StudentName}" VerticalAlignment="Center" FontWeight="Medium" />
-                                <TextBlock Grid.Column="2" Text="{Binding EquipmentName}" VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="3" Text="{Binding BorrowDate, StringFormat='Borrowed {0:MMM d}'}" Classes="MutedText" VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="4" Text="{Binding ExpectedReturnDate, StringFormat='Due {0:MMM d}'}" Classes="MutedText" VerticalAlignment="Center" />
+                            <Grid ColumnDefinitions="48,*,*,Auto,Auto,Auto" ColumnSpacing="12" Margin="4">
+                                <TextBlock Grid.Column="0" Text="{Binding Id, StringFormat='#{0}'}"
+                                           Classes="MutedText" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Text="{Binding StudentName}"
+                                           VerticalAlignment="Center" FontWeight="Medium" />
+                                <TextBlock Grid.Column="2" Text="{Binding EquipmentName}"
+                                           VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="3" Text="{Binding BorrowedDate, StringFormat='Borrowed {0:MMM d}'}"
+                                           Classes="MutedText" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="4" Text="{Binding ExpectedReturnDate, StringFormat='Due {0:MMM d}'}"
+                                           Classes="MutedText" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="5" Text="{Binding Status}"
+                                           Classes="MutedText" VerticalAlignment="Center" />
                             </Grid>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
@@ -28,29 +44,19 @@
             </ScrollViewer>
         </Border>
 
-        <!-- Part F: selecting a row sets SelectedBorrowing; ReturnCommand
-             invokes ReturnEquipmentService and refreshes both sections. -->
-        <Border Grid.Row="2" Classes="FormPanel" Margin="0,12,0,0">
-            <StackPanel Spacing="12">
-                <TextBlock Text="Return Equipment" Classes="FormHeader" />
-
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
-                    <TextBlock Grid.Column="0"
-                               Text="{Binding SelectedBorrowing.EquipmentName, TargetNullValue='Select a borrowing above to return it', FallbackValue='Select a borrowing above to return it'}"
-                               VerticalAlignment="Center" />
-                    <Button Grid.Column="1"
-                            Content="Return Equipment"
-                            Classes="PrimaryButton"
-                            Command="{Binding ReturnCommand}" />
-                </Grid>
-
-                <TextBlock Text="{Binding StatusMessage}"
-                           Classes="StatusMessage"
-                           Classes.Error="{Binding IsError}"
-                           IsVisible="{Binding HasStatusMessage}" />
-            </StackPanel>
+        <Border Grid.Row="3" Classes="FormPanel">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+                <TextBlock Grid.Column="0"
+                           Text="{Binding SelectedBorrowing.EquipmentName, TargetNullValue='Select an active borrowing to return it', FallbackValue='Select an active borrowing to return it'}"
+                           VerticalAlignment="Center" />
+                <Button Grid.Column="1" Content="Refresh History" Command="{Binding RefreshCommand}" />
+                <Button Grid.Column="2" Content="Return Equipment" Classes="PrimaryButton"
+                        Command="{Binding ReturnCommand}" />
+            </Grid>
         </Border>
 
+        <TextBlock Grid.Row="4" Text="{Binding StatusMessage}" Classes="StatusMessage"
+                   Classes.Error="{Binding IsError}" IsVisible="{Binding HasStatusMessage}"
+                   TextWrapping="Wrap" />
     </Grid>
-
 </UserControl>

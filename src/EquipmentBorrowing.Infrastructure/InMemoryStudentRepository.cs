@@ -31,12 +31,12 @@ public class InMemoryStudentRepository : IStudentRepository
     public Task<IReadOnlyList<Student>> GetAllAsync() =>
         Task.FromResult((IReadOnlyList<Student>)_students.ToList());
 
-    public Task<bool> ExistsByStudentNumberAsync(string studentNumber)
+    public Task<bool> ExistsByStudentNumberAsync(string studentNumber, int? exceptId = null)
     {
         var normalizedNumber = Student.NormalizeIdentifier(studentNumber);
 
         return Task.FromResult(_students.Any(
-            s => s.StudentNumber == normalizedNumber));
+            s => s.StudentNumber == normalizedNumber && (exceptId == null || s.Id != exceptId)));
     }
 
     public Task<Student> AddAsync(Student student)
@@ -61,4 +61,6 @@ public class InMemoryStudentRepository : IStudentRepository
 
         return Task.FromResult(registeredStudent);
     }
+
+    public Task UpdateAsync(Student student) => Task.CompletedTask;
 }

@@ -47,15 +47,18 @@ public class ReturnEquipmentService
     private readonly IBorrowingRepository _borrowingRepository;
     private readonly IEquipmentRepository _equipmentRepository;
     private readonly IStudentRepository _studentRepository;
+    private readonly TimeProvider _timeProvider;
 
     public ReturnEquipmentService(
         IBorrowingRepository borrowingRepository,
         IEquipmentRepository equipmentRepository,
-        IStudentRepository studentRepository)
+        IStudentRepository studentRepository,
+        TimeProvider timeProvider)
     {
         _borrowingRepository = borrowingRepository;
         _equipmentRepository = equipmentRepository;
         _studentRepository = studentRepository;
+        _timeProvider = timeProvider;
     }
 
     public async Task<ReturnResult> ReturnAsync(int borrowingId)
@@ -79,14 +82,18 @@ public class ReturnEquipmentService
         var student = await _studentRepository.GetByIdAsync(borrowing.StudentId);
 
         // 3. Update borrowing status
-        borrowing.MarkAsReturned();
+        borrowing.MarkAsReturned(_timeProvider.GetLocalNow().DateTime);
 
         // 4. Make the equipment available again
         equipment.MarkAsReturned();
 
         // Student may no longer exist in edge cases; returning equipment
         // should still succeed even if we can't decrement their count.
-        student?.RecordReturn();
+        if (student is not null)
+        {
+            student.RecordReturn();
+            await _studentRepository.UpdateAsync(student);
+        }
 
         // 5. Persist changes
         await _borrowingRepository.UpdateAsync(borrowing);

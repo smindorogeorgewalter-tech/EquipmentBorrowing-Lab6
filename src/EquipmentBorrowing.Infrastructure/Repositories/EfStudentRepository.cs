@@ -22,12 +22,12 @@ public class EfStudentRepository : IStudentRepository
             .OrderBy(s => s.Id)
             .ToListAsync();
 
-    public Task<bool> ExistsByStudentNumberAsync(string studentNumber)
+    public Task<bool> ExistsByStudentNumberAsync(string studentNumber, int? exceptId = null)
     {
         var normalizedNumber = Student.NormalizeIdentifier(studentNumber);
 
         return _context.Students.AnyAsync(
-            s => s.StudentNumber == normalizedNumber);
+            s => s.StudentNumber == normalizedNumber && (exceptId == null || s.Id != exceptId));
     }
 
     public async Task<Student> AddAsync(Student student)
@@ -36,5 +36,13 @@ public class EfStudentRepository : IStudentRepository
         await _context.SaveChangesAsync();
 
         return student;
+    }
+
+    public async Task UpdateAsync(Student student)
+    {
+        if (_context.Entry(student).State == EntityState.Detached)
+            _context.Students.Update(student);
+
+        await _context.SaveChangesAsync();
     }
 }

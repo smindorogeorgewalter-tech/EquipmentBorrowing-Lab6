@@ -46,16 +46,19 @@ public class BorrowEquipmentService
     private readonly IStudentRepository _studentRepository;
     private readonly IEquipmentRepository _equipmentRepository;
     private readonly IBorrowingRepository _borrowingRepository;
+    private readonly TimeProvider _timeProvider;
 
     // Part F: Receive dependencies through the constructor
     public BorrowEquipmentService(
         IStudentRepository studentRepository,
         IEquipmentRepository equipmentRepository,
-        IBorrowingRepository borrowingRepository)
+        IBorrowingRepository borrowingRepository,
+        TimeProvider timeProvider)
     {
         _studentRepository = studentRepository;
         _equipmentRepository = equipmentRepository;
         _borrowingRepository = borrowingRepository;
+        _timeProvider = timeProvider;
     }
 
     public async Task<BorrowResult> BorrowAsync(int studentId, int equipmentId, DateTime expectedReturnDate)
@@ -86,7 +89,7 @@ public class BorrowEquipmentService
         var borrowing = new Borrowing(
             student.Id,
             equipment.Id,
-            DateTime.UtcNow,
+            _timeProvider.GetUtcNow().UtcDateTime,
             expectedReturnDate);
 
         // 5. Save changes via repositories

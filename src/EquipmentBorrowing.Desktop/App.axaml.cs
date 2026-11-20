@@ -2,12 +2,9 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
-using EquipmentBorrowing.Application.Interfaces;
-using EquipmentBorrowing.Application.Services;
+using EquipmentBorrowing.Desktop.Services;
 using EquipmentBorrowing.Desktop.ViewModels;
-using EquipmentBorrowing.Infrastructure.Persistence;
-using EquipmentBorrowing.Infrastructure.Repositories;
-using Microsoft.EntityFrameworkCore;
+using System.Net.Http;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 
@@ -34,16 +31,6 @@ public partial class App : Avalonia.Application
         ConfigureServices(services);
         Services = services.BuildServiceProvider();
 
-        // Apply pending PostgreSQL migrations and initialize seed data.
-        using (var scope = Services.CreateScope())
-        {
-            var db = scope.ServiceProvider
-                .GetRequiredService<EquipmentBorrowingDbContext>();
-
-            DatabaseInitializer.Initialize(db);
-            SqlInspector.WriteGeneratedSql(db);
-        }
-
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             desktop.MainWindow = new MainWindow
@@ -57,22 +44,13 @@ public partial class App : Avalonia.Application
 
     private static void ConfigureServices(IServiceCollection services)
     {
-        // PostgreSQL database configuration through Npgsql.
-        services.AddDbContext<EquipmentBorrowingDbContext>(options =>
-            options.UseNpgsql(DatabaseConnection.ConnectionString));
+        services.AddSingleton(_ => new HttpClient
+        {
+            BaseAddress = EquipmentBorrowingApiClient.GetBaseAddress(),
+            Timeout = TimeSpan.FromSeconds(30)
+        });
+        services.AddSingleton<EquipmentBorrowingApiClient>();
 
-        // Repository registrations.
-        services.AddScoped<IStudentRepository, EfStudentRepository>();
-        services.AddScoped<IEquipmentRepository, EfEquipmentRepository>();
-        services.AddScoped<IBorrowingRepository, EfBorrowingRepository>();
-        services.AddScoped<BorrowingQueries>();
-
-        // Application services.
-        services.AddTransient<BorrowEquipmentService>();
-        services.AddTransient<ReturnEquipmentService>();
-        services.AddTransient<RegisterStudentService>();
-
-        // ViewModels.
         services.AddTransient<EquipmentViewModel>();
         services.AddTransient<BorrowingsViewModel>();
         services.AddTransient<StudentsViewModel>();

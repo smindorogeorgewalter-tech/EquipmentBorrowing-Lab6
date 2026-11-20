@@ -1,27 +1,17 @@
-using EquipmentBorrowing.Domain;
-using System;
+using EquipmentBorrowing.Contracts;
 
 namespace EquipmentBorrowing.Desktop.ViewModels;
 
-/// <summary>
-/// Read-only shape of an active Borrowing for display, pre-joined with the
-/// student and equipment names so the View doesn't need to look them up.
-/// Purely presentational - contains no business logic.
-/// </summary>
-public class BorrowingRowViewModel
+public sealed class BorrowingRowViewModel(BorrowingDto borrowing)
 {
-    public int Id { get; }
-    public string StudentName { get; }
-    public string EquipmentName { get; }
-    public DateTime BorrowDate { get; }
-    public DateTime ExpectedReturnDate { get; }
-
-    public BorrowingRowViewModel(Borrowing borrowing, string studentName, string equipmentName)
-    {
-        Id = borrowing.Id;
-        StudentName = studentName;
-        EquipmentName = equipmentName;
-        BorrowDate = borrowing.BorrowDate;
-        ExpectedReturnDate = borrowing.ExpectedReturnDate;
-    }
+    public int Id => borrowing.Id;
+    public int StudentId => borrowing.StudentId;
+    public int EquipmentId => borrowing.EquipmentId;
+    public string StudentName => borrowing.StudentName ?? borrowing.StudentNumber ?? $"Student #{borrowing.StudentId}";
+    public string EquipmentName => borrowing.EquipmentName ?? borrowing.EquipmentCode ?? $"Equipment #{borrowing.EquipmentId}";
+    public DateOnly BorrowedDate => borrowing.BorrowedDate;
+    public DateOnly ExpectedReturnDate => borrowing.ExpectedReturnDate;
+    public DateOnly? ReturnedDate => borrowing.ReturnedDate;
+    public string Status => borrowing.Status;
+    public bool IsActive => borrowing.Status == "Active";
 }

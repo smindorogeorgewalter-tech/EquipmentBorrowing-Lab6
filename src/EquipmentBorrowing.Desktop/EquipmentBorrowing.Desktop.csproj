@@ -14,15 +14,10 @@
 		<PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.2" />
 		<PackageReference Condition="'$(Configuration)' == 'Debug'" Include="Avalonia.Diagnostics" Version="11.3.21" />
 		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
-		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.12">
-			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-			<PrivateAssets>all</PrivateAssets>
-		</PackageReference>
 		<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.12" />
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\EquipmentBorrowing.Application\EquipmentBorrowing.Application.csproj" />
-		<ProjectReference Include="..\EquipmentBorrowing.Infrastructure\EquipmentBorrowing.Infrastructure.csproj" />
+		<ProjectReference Include="..\EquipmentBorrowing.Contracts\EquipmentBorrowing.Contracts.csproj" />
 	</ItemGroup>
 </Project>

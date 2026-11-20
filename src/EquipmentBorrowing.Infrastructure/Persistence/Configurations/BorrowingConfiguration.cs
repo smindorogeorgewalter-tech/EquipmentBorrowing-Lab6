@@ -23,6 +23,10 @@ public class BorrowingConfiguration : IEntityTypeConfiguration<Borrowing>
             .HasColumnType("date")
             .IsRequired();
 
+        builder.Property(b => b.ReturnedDate)
+            .HasColumnType("date")
+            .IsRequired(false);
+
         builder.Property(b => b.Status)
             .HasConversion<string>()
             .HasMaxLength(20)

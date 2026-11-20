@@ -1,107 +1,131 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using EquipmentBorrowing.Application.Interfaces;
-using EquipmentBorrowing.Application.Services;
-using EquipmentBorrowing.Domain;
-using System;
+using EquipmentBorrowing.Contracts;
+using EquipmentBorrowing.Desktop.Services;
 using System.Collections.ObjectModel;
-using System.Threading.Tasks;
 
 namespace EquipmentBorrowing.Desktop.ViewModels;
 
 public partial class StudentsViewModel : ViewModelBase
 {
-    private readonly IStudentRepository _studentRepository;
-    private readonly RegisterStudentService _registerStudentService;
+    private readonly EquipmentBorrowingApiClient _api;
 
-    public ObservableCollection<Student> Students { get; } = new();
+    public ObservableCollection<StudentDto> Students { get; } = new();
 
-    [ObservableProperty]
-    private Student? selectedStudent;
+    [ObservableProperty] private StudentDto? selectedStudent;
+    [ObservableProperty] private string studentNumber = string.Empty;
+    [ObservableProperty] private string name = string.Empty;
+    [ObservableProperty] private string contactInformation = string.Empty;
+    [ObservableProperty] private string statusMessage = string.Empty;
+    [ObservableProperty] private bool isError;
+    [ObservableProperty] private bool hasStatusMessage;
+    [ObservableProperty] private bool isBusy;
+    [ObservableProperty] private bool isLoading;
 
-    [ObservableProperty]
-    private string studentNumber = string.Empty;
+    public string FormTitle => SelectedStudent is null ? "Register New Student" : "Edit Student";
+    public string SaveButtonText => SelectedStudent is null ? "Register Student" : "Save Changes";
+    public bool HasSelectedStudent => SelectedStudent is not null;
+    public event Action? StudentChanged;
 
-    [ObservableProperty]
-    private string name = string.Empty;
+    public StudentsViewModel(EquipmentBorrowingApiClient api) => _api = api;
 
-    [ObservableProperty]
-    private string contactInformation = string.Empty;
-
-    [ObservableProperty]
-    private string statusMessage = string.Empty;
-
-    [ObservableProperty]
-    private bool isError;
-
-    [ObservableProperty]
-    private bool hasStatusMessage;
-
-    [ObservableProperty]
-    private bool isBusy;
-
-    public event Action? StudentRegistered;
-
-    public StudentsViewModel(
-        IStudentRepository studentRepository,
-        RegisterStudentService registerStudentService)
+    partial void OnSelectedStudentChanged(StudentDto? value)
     {
-        _studentRepository = studentRepository;
-        _registerStudentService = registerStudentService;
+        StudentNumber = value?.StudentNumber ?? string.Empty;
+        Name = value?.FullName ?? string.Empty;
+        ContactInformation = value?.Contact ?? string.Empty;
+        OnPropertyChanged(nameof(FormTitle));
+        OnPropertyChanged(nameof(SaveButtonText));
+        OnPropertyChanged(nameof(HasSelectedStudent));
     }
 
     public async Task LoadAsync()
     {
-        var students = await _studentRepository.GetAllAsync();
-
-        Students.Clear();
-
-        foreach (var student in students)
+        IsLoading = true;
+        try
         {
-            Students.Add(student);
+            var students = await _api.GetStudentsAsync();
+            var selectedId = SelectedStudent?.Id;
+            Students.Clear();
+            foreach (var student in students) Students.Add(student);
+            SelectedStudent = selectedId is null ? null : Students.FirstOrDefault(student => student.Id == selectedId);
+            if (students.Count == 0 && selectedId is null) ClearForm();
         }
+        catch (ApiClientException ex)
+        {
+            SetStatus(ex.Message, true);
+        }
+        finally { IsLoading = false; }
     }
 
     [RelayCommand]
     private async Task RegisterAsync()
     {
-        if (IsBusy)
+        if (IsBusy) return;
+        if (string.IsNullOrWhiteSpace(StudentNumber) || string.IsNullOrWhiteSpace(Name))
+        {
+            SetStatus("Student number and full name are required.", true);
             return;
+        }
 
         IsBusy = true;
-
         try
         {
-            var result = await _registerStudentService.RegisterAsync(
-                StudentNumber,
-                Name,
-                ContactInformation);
-
-            if (!result.Success)
-            {
-                SetStatus(result.Message, true);
-                return;
-            }
+            var request = new StudentWriteRequest(StudentNumber.Trim(), Name.Trim(), Optional(ContactInformation));
+            var selectedId = SelectedStudent?.Id;
+            if (selectedId is null)
+                await _api.CreateStudentAsync(request);
+            else
+                await _api.UpdateStudentAsync(selectedId.Value, request);
 
             await LoadAsync();
-
-            StudentNumber = string.Empty;
-            Name = string.Empty;
-            ContactInformation = string.Empty;
-
-            SetStatus(result.Message, false);
-            StudentRegistered?.Invoke();
+            ClearForm();
+            SetStatus(selectedId is null ? "Student registered." : "Student details updated.", false);
+            StudentChanged?.Invoke();
         }
-        finally
+        catch (ApiClientException ex)
         {
-            IsBusy = false;
+            if (ex.OutcomeMayBeUnknown) await LoadAsync();
+            SetStatus(ex.Message, true);
         }
+        finally { IsBusy = false; }
     }
+
+    [RelayCommand]
+    private async Task ToggleEligibilityAsync()
+    {
+        if (IsBusy || SelectedStudent is null) return;
+        IsBusy = true;
+        try
+        {
+            var updated = await _api.SetEligibilityAsync(SelectedStudent.Id, !SelectedStudent.IsEligible);
+            await LoadAsync();
+            SetStatus(updated.IsEligible ? "Borrowing eligibility enabled." : "Borrowing eligibility restricted.", false);
+            StudentChanged?.Invoke();
+        }
+        catch (ApiClientException ex)
+        {
+            if (ex.OutcomeMayBeUnknown) await LoadAsync();
+            SetStatus(ex.Message, true);
+        }
+        finally { IsBusy = false; }
+    }
+
+    [RelayCommand]
+    private void ClearForm()
+    {
+        SelectedStudent = null;
+        StudentNumber = string.Empty;
+        Name = string.Empty;
+        ContactInformation = string.Empty;
+    }
+
+    private static string? Optional(string value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     private void SetStatus(string message, bool error)
     {
         StatusMessage = message;
         IsError = error;
-        HasStatusMessage = true;
+        HasStatusMessage = !string.IsNullOrWhiteSpace(message);
     }
 }

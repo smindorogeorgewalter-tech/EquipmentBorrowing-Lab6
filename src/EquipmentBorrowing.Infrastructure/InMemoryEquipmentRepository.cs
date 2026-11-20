@@ -31,5 +31,27 @@ public class InMemoryEquipmentRepository : IEquipmentRepository
     public Task<IReadOnlyList<Equipment>> GetAllAsync() =>
         Task.FromResult((IReadOnlyList<Equipment>)_equipment.ToList());
 
+    public Task<bool> ExistsByEquipmentIdentifierAsync(string equipmentIdentifier, int? exceptId = null)
+    {
+        var normalizedIdentifier = Equipment.NormalizeIdentifier(equipmentIdentifier);
+        return Task.FromResult(_equipment.Any(e => e.EquipmentIdentifier == normalizedIdentifier
+            && (exceptId == null || e.Id != exceptId)));
+    }
+
+    public Task<Equipment> AddAsync(Equipment equipment)
+    {
+        if (_equipment.Any(item => item.EquipmentIdentifier == equipment.EquipmentIdentifier))
+            throw new System.InvalidOperationException("This equipment code is already registered.");
+        var created = new Equipment
+        {
+            Id = _equipment.Count == 0 ? 1 : _equipment.Max(item => item.Id) + 1,
+            EquipmentIdentifier = equipment.EquipmentIdentifier,
+            Name = equipment.Name,
+            Description = equipment.Description
+        };
+        _equipment.Add(created);
+        return Task.FromResult(created);
+    }
+
     public Task UpdateAsync(Equipment equipment) => Task.CompletedTask;
 }
