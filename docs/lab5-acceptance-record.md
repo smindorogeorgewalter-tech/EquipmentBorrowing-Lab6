@@ -92,3 +92,15 @@
 - Correction: API exception handling returns safe JSON 500 bodies; desktop exceptions distinguish unreachable API from HTTP 500 and avoid automatic mutation retries.
 - Retest: Not run; capture transport failure, received 500, recovery, logs without secrets, and fresh SQL state.
 - Evidence reference: [`ApiExceptionMiddleware.cs`](../src/EquipmentBorrowing.Api/ApiExceptionMiddleware.cs), [`EquipmentBorrowingApiClient.cs`](../src/EquipmentBorrowing.Desktop/Services/EquipmentBorrowingApiClient.cs).
+
+## Later local run follow-up — 2026-11-27 (Asia/Singapore)
+
+This follow-up adds observations after the initial execution above. It does not turn any incomplete standardized test into a Pass.
+
+- The user added `Microsoft.EntityFrameworkCore.Design` 10.0.12 to the API startup project, applied migrations, loaded the disposable fixture, and started the API and Avalonia client. `/healthz` returned `{"status":"ok"}` and the desktop displayed the seeded equipment and students.
+- Read-only partial checks returned 200 for the equipment and student lists, borrowing history, and OpenAPI; 404 for an unknown route and missing student; and 405 for a wrong method. These were exploratory checks, not the full T01 procedure or its saved evidence set.
+- One T04 borrow was attempted for Dani Ong and the Laptop. The API returned 500 after its log showed the equipment update, student update, and borrowing insert. A subsequent borrowing-history read returned 200 and showed the active Dani/Laptop record; the Equipment view showed the Laptop as borrowed. This confirms the mutation committed despite the 500, so the request must not be repeated.
+- Diagnosis: after commit, `BorrowingQueries.GetByIdAsync` filtered on `BorrowingDetails.Id` after projecting a constructor expression; EF Core could not translate that query. The method was changed to filter on the Borrowing entity ID before projecting.
+- Retest: the user reported `dotnet build EquipmentBorrowing.slnx -m:1` succeeded. Starting the rebuilt API was blocked by Windows Application Control: `EquipmentBorrowing.Infrastructure.dll`, error `0x800711C7`. The query fix therefore has not been verified at runtime. T04 remains Not run as a complete case; return, rejection, fresh SQL before/after, and restart checks remain outstanding.
+- T07 was partially observed: API health and the seeded UI were demonstrated. The full independent mutation/refresh and architecture evidence were not captured. T08 was not run as a controlled failure/recovery test; the later no-response message occurred while the API process was stopped, but safe database-error recovery and restart persistence were not verified.
+- T02, T03, T05, and the remaining T01/T04/T06/T07 steps still require the documented repeatable procedures and evidence. Do not infer pass or rollback from the partial observations above.

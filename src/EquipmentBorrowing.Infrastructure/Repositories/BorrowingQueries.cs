@@ -52,9 +52,22 @@ public class BorrowingQueries : IBorrowingReadRepository
         ActiveBorrowingsForStudentQuery(studentId).CountAsync();
 
     public async Task<BorrowingDetails?> GetByIdAsync(int id) =>
-        await DetailedBorrowingsQuery()
-            .Where(row => row.Id == id)
-            .SingleOrDefaultAsync();
+        await (from borrowing in _context.Borrowings.AsNoTracking()
+               join student in _context.Students.AsNoTracking() on borrowing.StudentId equals student.Id
+               join equipment in _context.Equipment.AsNoTracking() on borrowing.EquipmentId equals equipment.Id
+               where borrowing.Id == id
+               select new BorrowingDetails(
+                   borrowing.Id,
+                   borrowing.StudentId,
+                   borrowing.EquipmentId,
+                   borrowing.BorrowDate,
+                   borrowing.ExpectedReturnDate,
+                   borrowing.ReturnedDate,
+                   borrowing.Status,
+                   student.StudentNumber,
+                   student.Name,
+                   equipment.EquipmentIdentifier,
+                   equipment.Name)).SingleOrDefaultAsync();
 
     public async Task<IReadOnlyList<BorrowingDetails>> SearchAsync(
         string? search, BorrowingStatus? status, string sort, bool descending)
