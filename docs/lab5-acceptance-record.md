@@ -116,3 +116,21 @@ This later run supersedes the earlier note that the final query fix had not been
 - The corrected `BorrowingQueries.GetByIdAsync` implementation is now verified in a live borrow/return flow. The original 500 occurred after the writes committed and before the response lookup; the later successful borrow confirms that lookup correction resolved the observed failure.
 - T04 remains incomplete as a standardized case: ineligible/unavailable/missing/invalid-date checks and before/after SQL snapshots for every mutation were not captured. T07 is also partial: API health and desktop HTTP-backed state were demonstrated, but its independent-client mutation/refresh and architecture evidence remain outstanding. T02, T03, T05, T06, and T08 remain Not run as complete cases.
 - Screenshots and HTTP output were shared in the conversation and should be saved into the submission evidence folder before submission; they are not yet packaged in this repository.
+
+### T04 response details captured on 2026-11-27
+
+The later local run recorded these additional HTTP outcomes:
+
+| Attempt | Observed result | Interpretation |
+|---|---|---|
+| Dani Ong borrows Tripod (API IDs 4 and 6), due 2026-12-04 | UI success; active history row appeared; Equipment showed Borrowed | Successful issue path after the `GetByIdAsync` fix. The raw POST status/body was not saved. |
+| Return borrowing 6 | UI reported success | Normal return path. |
+| Return borrowing 6 again | HTTP 409, `already_returned` | Expected repeated-return conflict; no second return was applied. |
+| GET borrowing 6 after API restart | HTTP 200 JSON, `status: Returned`, `returnedDate: 2026-11-27` | The returned record survived API restart. |
+| Fresh PostgreSQL read for borrowing 6 | `6 | Returned | 2026-11-27 | t` (`t` = equipment available) | Confirms persisted return state and Tripod availability. |
+| Ineligible Ben (ID 2) attempts Speaker (ID 7) | HTTP 409, `student_not_eligible_or_limit_reached` | Expected eligibility rejection. |
+| Dani (ID 4) attempts unavailable Camera (ID 1) | HTTP 409, `equipment_unavailable` | Expected availability rejection. |
+| Missing student ID 99999 attempts Speaker (ID 7) | HTTP 404, `student_not_found` | Expected missing-reference response. |
+| Dani (ID 4) attempts Speaker (ID 7) with due date 2026-11-26 | HTTP 400, `invalid_return_date` | Expected past-date rejection. |
+
+T04 remains **Not run as a complete standardized case** because the disposable fixture was not reset immediately before this full set of attempts and fresh before/after PostgreSQL snapshots were not captured for every mutation/rejection. The above are recorded as observed partial results, not a fabricated overall Pass.
