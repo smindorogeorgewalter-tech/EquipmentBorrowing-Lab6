@@ -475,7 +475,7 @@ internal static class ApiEndpoints
             }
             var missing = required.FirstOrDefault(name => !seen.Contains(name));
             if (missing is not null)
-                return JsonReadResult<T>.Fail(new ApiError("missing_field", $"Field {missing} is required."));
+                return JsonReadResult<T>.Fail(new ApiError("missing_field", $"{missing} is required."));
 
             var value = JsonSerializer.Deserialize<T>(document.RootElement.GetRawText(), JsonOptions);
             return value is null

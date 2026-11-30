@@ -68,3 +68,5 @@ internal sealed class FixedTimeProvider(DateTimeOffset fixedUtc) : TimeProvider
 {
     public override DateTimeOffset GetUtcNow() => fixedUtc;
 }
+
+public partial class Program { }

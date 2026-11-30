@@ -1,5 +1,28 @@
 # Campus Equipment Borrowing System - Architecture
 
+## Laboratory Activity 6 - Verification
+
+Lab 6 continues this repository and adds the PostgreSQL-backed xUnit test project at
+`tests/EquipmentBorrowing.Tests`. Test setup, the disposable database connection setting, and
+scenario filters are documented in [`tests/EquipmentBorrowing.Tests/README.md`](tests/EquipmentBorrowing.Tests/README.md).
+
+From the solution folder, run the full suite with:
+
+```powershell
+dotnet test tests/EquipmentBorrowing.Tests/EquipmentBorrowing.Tests.csproj
+```
+
+The suite requires a disposable PostgreSQL database named with `lab6` or `test` in its name;
+set `EQUIPMENTBORROWING_TEST_DB_CONNECTION` in the shell first. Never point it at production or
+personal data. The test project creates its schema and resets its controlled fixtures.
+
+Lab 6 execution results, case-to-test traceability, manual acceptance notes, and selected evidence
+are in [`docs/lab6-execution-record.md`](docs/lab6-execution-record.md),
+[`docs/lab6-traceability.md`](docs/lab6-traceability.md), and
+[`docs/lab6-test-status.md`](docs/lab6-test-status.md).
+
+---
+
 ## 1. Solution Structure
 * **Domain:** Contains the core business rules and concepts (Student, Equipment, Borrowing). It does not depend on any other project.
 * **Application:** Coordinates the operations/use cases (BorrowEquipmentService). It defines the repository interfaces but doesn't know how data is stored.
